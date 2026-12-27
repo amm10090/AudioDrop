@@ -42,7 +42,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 
 /**
- * Plain-TCP peer for Direct LAN (ADP/1, docs/20-direct-lan.md). One instance is either a host
+ * Plain-TCP peer for Direct LAN (ADP/1). One instance is either a host
  * (listening for a single guest at a time) or a guest (one connection attempt), selected by
  * [startHost] / [connect].
  *
@@ -504,7 +504,7 @@ class DirectClient(
                     return false
                 } ?: break
                 rxFrames.incrementAndGet()
-                // Liveness counts complete frames only, never raw bytes (docs/20 §6).
+                // Liveness counts complete frames only, never raw bytes.
                 s.lastRecvNs = System.nanoTime()
                 return handleHostAuth(s, code, token, frame)
             }
@@ -765,7 +765,7 @@ class DirectClient(
                     return false
                 } ?: break
                 rxFrames.incrementAndGet()
-                // Liveness counts complete frames only, never raw bytes (docs/20 §6).
+                // Liveness counts complete frames only, never raw bytes.
                 s.lastRecvNs = System.nanoTime()
                 return handleWelcome(s, token, frame)
             }
@@ -908,7 +908,7 @@ class DirectClient(
                         return
                     } ?: break
                     rxFrames.incrementAndGet()
-                    // Liveness counts complete frames only, never raw bytes (docs/20 §6).
+                    // Liveness counts complete frames only, never raw bytes.
                     s.lastRecvNs = System.nanoTime()
                     if (!handleFrame(s, frame)) return
                     if (s.closed) return
@@ -949,7 +949,7 @@ class DirectClient(
                 break
             }
             if (n > 0) {
-                // Raw bytes alone are NOT liveness (docs/20 §6); lastRecvNs is refreshed only when
+                // Raw bytes alone are NOT liveness; lastRecvNs is refreshed only when
                 // a complete frame is decoded in the drain loop above.
                 rxBytes.addAndGet(n.toLong())
                 decoder.append(buf, 0, n)
@@ -1027,7 +1027,7 @@ class DirectClient(
                     }
                 }
                 RelayFrame.TYPE_SUBSCRIBE, RelayFrame.TYPE_STREAM_EVENT -> {
-                    // Not used in ADP/1 (docs/20 §2): ignored like any other non-media frame type.
+                    // Not used in ADP/1: ignored like any other non-media frame type.
                 }
                 else -> {
                     // Unknown non-media frame types are ignored for forward compatibility.

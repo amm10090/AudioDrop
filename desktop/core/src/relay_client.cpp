@@ -1,6 +1,6 @@
 /*
    AudioDrop Relay client (ARP/1) — pure framing/invite helpers and the TLS/TCP client.
-   See relay_client.hpp for the contract and docs/18-server-relay-plan.md §4–§5.
+   See relay_client.hpp for the contract.
 */
 
 #include "relay_client.hpp"
@@ -1544,7 +1544,7 @@ struct relay_client::impl {
                 upsert_stream_locked(si);
             }
             // Stream ids are reused (lowest free id) and the server purges subscriptions when a
-            // stream ends (docs/19 §6.4). A JOINED for an id we still desire (the mixer's active
+            // stream ends. A JOINED for an id we still desire (the mixer's active
             // set did not change between polls) must re-send SUBSCRIBE, otherwise a LEFT(id) +
             // JOINED(id) pair leaves a checked stream silent until the set changes.
             erase_applied_sub(si.stream_id);

@@ -5,9 +5,8 @@ relay (ARP/1), the offline Linux server package, and the optional server-side
 audio agent (`audiodrop-agent`).
 
 - Message schema: [`../protos/relay.proto`](../protos/relay.proto) (the source of
-  truth for field numbers and frame type bytes). The protocol notes and design
-  record live in the internal AudioDrop workspace (`docs/19-relay-protocol.md`,
-  `docs/18-server-relay-plan.md`) and are not part of this repository.
+  truth for field numbers and frame type bytes); the transport overview is in
+  [`../docs/design.md`](../docs/design.md).
 
 ## Layout
 
@@ -47,16 +46,6 @@ relay/
 - No C compiler is needed for the server. `audiodrop-agent` needs cgo +
   `libopus` development headers + `pkg-config` on Linux.
 
-On the AudioDrop build machine (Windows) Go lives at `Z:\.toolchain\go`:
-
-```bash
-export GOROOT=/z/.toolchain/go
-export PATH="$GOROOT/bin:$PATH"
-export GOPROXY=https://goproxy.cn,direct
-```
-
-`build.sh` picks up `/z/.toolchain/go` automatically when `go` is not on `PATH`.
-
 ## Build and test
 
 ```bash
@@ -79,19 +68,18 @@ REGEN_PROTO=1 PROTOC=/path/to/protoc bash build.sh   # also regenerate relay.pb.
   which yields static ELF binaries (no libc, no cgo).
 - **`audiodrop-agent` is only built when the build host is Linux, the target
   arch equals the host arch, and `pkg-config --exists opus` succeeds.** It
-  links libopus via cgo (`#cgo pkg-config: opus`). On Windows (this repository's
-  build machine) the agent cannot be compiled — the script prints
-  `skipping audiodrop-agent ...` and produces server-only zips. Build the agent
-  on a Linux host (or CI) with `libopus-dev`/`opus-devel` installed; then the
-  zip also gets `bin/audiodrop-agent` and `systemd/audiodrop-agent.service`.
-  `go build ./...` and `go test ./...` on Windows use the stub in
+  links libopus via cgo (`#cgo pkg-config: opus`). On any other host the agent
+  cannot be compiled — the script prints `skipping audiodrop-agent ...` and
+  produces server-only zips. Build the agent on a Linux host (or CI) with
+  `libopus-dev`/`opus-devel` installed; then the zip also gets
+  `bin/audiodrop-agent` and `systemd/audiodrop-agent.service`.
+  `go build ./...` and `go test ./...` elsewhere use the stub in
   `internal/opus/opus_stub.go`, so everything except real Opus encoding is
   exercised there (the agent end-to-end tests inject a fake encoder).
 - Without libopus on a build machine, expect `go build ./...` on Linux with
   `CGO_ENABLED=1` to fail at the `#cgo pkg-config: opus` step for
   `internal/opus`. Use `CGO_ENABLED=0` (stub) or install libopus.
-- `-race` requires cgo, so it cannot run on the Windows machine without a C
-  compiler; run `CGO_ENABLED=1 go test -race ./...` on Linux.
+- `-race` requires cgo, so run `CGO_ENABLED=1 go test -race ./...` on Linux.
 
 ### Zip layout
 
@@ -146,7 +134,7 @@ go run ./tools/smoke -invite-file "$TMP/invite.txt"
 `tools/smoke` prints the WELCOME summary (session id, heartbeat, grants,
 streams, peers), performs a PING/PONG round trip and exits 0.
 
-## `audiodrop-agent` (P2, optional)
+## `audiodrop-agent` (optional)
 
 Configuration `/etc/audiodrop/agent.json` (0640 root:audiodrop):
 
@@ -187,12 +175,11 @@ Configuration `/etc/audiodrop/agent.json` (0640 root:audiodrop):
   If the binary was built without libopus, startup fails with a clear message
   when `publish` is non-empty.
 
-> **Not compiled on the Windows build machine.** Real Opus encoding
-> (`internal/opus/opus_cgo.go`) requires a Linux build with cgo, `pkg-config`
-> and libopus ≥ 1.3 development headers. Everything else in the agent (sources,
-> gain, pacing, headers, recording/Ogg writer, reconnect logic) is covered by
-> pure-Go tests on Windows using a fake encoder; the cgo file must be compiled
-> on Linux/CI.
+> Real Opus encoding (`internal/opus/opus_cgo.go`) requires a Linux build with
+> cgo, `pkg-config` and libopus ≥ 1.3 development headers. Everything else in
+> the agent (sources, gain, pacing, headers, recording/Ogg writer, reconnect
+> logic) is covered by pure-Go tests using a fake encoder; the cgo file must be
+> compiled on Linux/CI.
 
 ## Deploy (offline Linux package)
 

@@ -100,7 +100,7 @@ class DirectProtocolTest {
         assertEquals(0x0102030405060708L, DirectProtocol.nonzeroSessionId(zeroFirst))
     }
 
-    // ------------------------------------------------------------------ auth decision policy (docs/20 §3)
+    // ------------------------------------------------------------------ auth decision policy
 
     @Test
     fun authDecisionFollowsDocumentedValidationOrder() {
@@ -418,7 +418,7 @@ class DirectProtocolTest {
             assertEquals(message, parsed.message)
             assertEquals(name, RelayClient.relayErrorName(parsed.codeValue))
         }
-        // Fixed error code values from docs/20 §7.
+        // Fixed error code values.
         assertEquals(1, PbError.Code.BAD_REQUEST_VALUE)
         assertEquals(2, PbError.Code.AUTH_FAILED_VALUE)
         assertEquals(3, PbError.Code.AUTH_TIMEOUT_VALUE)

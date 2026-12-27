@@ -35,8 +35,8 @@
 //   0x10 MEDIA         both  raw binary, not protobuf:
 //                            u16le stream_id | 14-byte AudioDrop v2 audio header | Opus payload
 //
-// The 14-byte v2 header is the LAN wire format (see protos/client.proto /
-// docs/03-protocol.md §7): magic 0x4441, version 2, flags (bit3 = Opus, must
+// The 14-byte v2 header is the LAN wire format (see protos/client.proto and
+// docs/design.md): magic 0x4441, version 2, flags (bit3 = Opus, must
 // be set on relay), seq, timestamp, payload_len (u16le), all little-endian.
 // The relay never rewrites seq / timestamp / payload.
 

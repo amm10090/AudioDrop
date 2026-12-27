@@ -90,36 +90,22 @@ screen & system audio / audio capture / local network usage strings. The app
 icon is `desktop/app/AppIcon.icns` (the only icon source in the repo; CMake
 copies it into `Contents/Resources/`): the same mark as the Windows `app.ico`
 and the Android launcher icon, an indigo (`#3E63DD`) rounded square with three
-white waveform bars. The Mac UI renders at a 0.84× type scale (13.02 pt body,
-19.32 pt headings) in a 720×480 pt default window (minimum 680×430 pt). The UI
-uses Cocoa + Metal (`imgui_impl_osx` + `imgui_impl_metal`);
-when `MTLCreateSystemDefaultDevice()` returns nil (for example a VMware guest)
-or the Metal layer/queue is unusable, it falls back to `NSOpenGLView` (OpenGL
-3.2 Core, hardware or Apple Software Renderer) with `imgui_impl_opengl3`. One
-binary targets macOS 12.0 and above, but only macOS 15.8.1 has been run-tested;
-macOS 12–14 and 26+ are untested (only system libraries, runtime `@available`
-guards; OpenGL is deprecated, so use a Metal-capable Mac on 26+; see
-[macos.md](macos.md) §2.4).
-The DMG is ad-hoc signed and not notarized; a downloaded copy is quarantined
-and on macOS 15+ right-click → Open no longer bypasses Gatekeeper — use
-System Settings → Privacy & Security → Open Anyway, or
+white waveform bars. The UI uses Cocoa + Metal (`imgui_impl_osx` +
+`imgui_impl_metal`); when `MTLCreateSystemDefaultDevice()` returns nil (for
+example a VMware guest) or the Metal layer/queue is unusable, it falls back to
+`NSOpenGLView` (OpenGL 3.2 Core, hardware or Apple Software Renderer) with
+`imgui_impl_opengl3`. The DMG is ad-hoc signed and not notarized; a downloaded
+copy is quarantined and on macOS 15+ right-click → Open no longer bypasses
+Gatekeeper — use System Settings → Privacy & Security → Open Anyway, or
 `xattr -dr com.apple.quarantine /Applications/AudioDrop.app`.
 
-Settings and logs live in `~/Library/Application Support/AudioDrop/`. On a
-shared folder without symlink support (VMware `vmhgfs`) the script syncs the
-sources to `$AUDIODROP_WORK_DIR` (default `~/audiodrop-build`) and builds
-there, copying only the finished DMG back to `dist/`.
+Settings and logs live in `~/Library/Application Support/AudioDrop/`.
 
 Output: `dist/AudioDrop-macos-x64.dmg` on an Intel Mac or
-`dist/AudioDrop-macos-arm64.dmg` on an Apple Silicon Mac. Only the x64 DMG is
-built by the current release flow (0.3.0 built 2026-12-24 and repacked
-2026-12-26 on macOS 15.8.1 x86_64: 5,745,701 B, bundle 7 files including
-`Contents/Resources/{LICENSE.txt,NOTICE.txt,THIRD-PARTY-NOTICES.txt}`,
-`AudioDrop` 13,172,896 B with OpenSSL 3.5.10 static, all four tests passing);
-build `arm64` on an arm64 Mac with the same script (the x64 package runs on
-Apple Silicon through Rosetta 2; Apple has said macOS 26 is the last Intel Mac
-release and Rosetta 2 runs through macOS 27, so an arm64 build is the long-term
-option for Apple Silicon).
+`dist/AudioDrop-macos-arm64.dmg` on an Apple Silicon Mac. The published DMG is
+Intel x64; build `arm64` on an arm64 Mac with the same script (the x64 package
+runs on Apple Silicon through Rosetta 2). See [macos.md](macos.md) for
+requirements, permissions and the platform details.
 
 ## Windows installer (NSIS)
 
@@ -235,13 +221,9 @@ plus real host/guest DirectClient loopback sockets.
 
 ## Repo layout
 
-Source code, build files and documentation only: local helper scripts (`tools/`,
-`*.ps1`), build outputs, caches, logs, signing keys and release artifacts are
-git-ignored and must stay untracked.
-
 | Path | What it is |
 |---|---|
-| `README.md`, `docs/` | quick start plus `usage.md`, `design.md`, `build.md` and `macos.md` (macOS port notes) |
+| `README.md`, `docs/` | quick start plus `usage.md`, `design.md`, `build.md` and `macos.md` (macOS desktop notes) |
 | `LICENSE`, `NOTICE` | Apache-2.0 licence and third-party credits |
 | `desktop/app/` | the ImGui UI and app entry (`src/main.cpp`, resources) plus `macos_shell.mm` / `Info.plist.in` for the Cocoa/Metal/OpenGL shell |
 | `desktop/core/` | audio-share's capture/transport engine (WASAPI on Windows; ScreenCaptureKit + AUHAL under `src/macos/` on macOS) plus the PCM v2 framer, Opus wrapper and uplink jitter buffer |

@@ -109,8 +109,8 @@
             android:exported="false"
             android:foregroundServiceType="mediaPlayback|microphone|mediaProjection" />
 
-        <!-- Direct LAN (0.3.0): foreground service owning a plain-TCP ADP/1 host/guest session
-             (docs/20-direct-lan.md). Same dynamic types as RelayService: mediaPlayback always,
+        <!-- Direct LAN (0.3.0): foreground service owning a plain-TCP ADP/1 host/guest session.
+             Same dynamic types as RelayService: mediaPlayback always,
              microphone / mediaProjection only while that publish source is active. Always
              available (no master switch). -->
         <service

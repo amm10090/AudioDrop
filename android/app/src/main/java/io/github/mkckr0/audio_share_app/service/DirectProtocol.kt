@@ -23,7 +23,7 @@ import java.security.SecureRandom
 import java.util.Random
 
 /**
- * Pure ADP/1 (Direct LAN, docs/20-direct-lan.md) policy helpers.
+ * Pure ADP/1 (Direct LAN) policy helpers.
  *
  * Nothing here touches Android, so the handshake / publish-validation decisions are covered by
  * plain JVM unit tests. The wire framing itself is shared with ARP/1 through [RelayFrame] /
@@ -49,10 +49,10 @@ object DirectProtocol {
     const val MIN_BITRATE_BPS = 6_000
     const val MAX_BITRATE_BPS = 256_000
 
-    /** Clients truncate `PublishRequest.label` to at most 48 UTF-8 bytes (docs/20 §4). */
+    /** Clients truncate `PublishRequest.label` to at most 48 UTF-8 bytes. */
     const val MAX_LABEL_BYTES = 48
 
-    /** Outcome of the host-side AUTH validation, in the exact order of docs/20 §3. */
+    /** Outcome of the host-side AUTH validation, in the exact validation order. */
     enum class AuthDecision {
         OK,
         AUTH_TIMEOUT,
@@ -87,7 +87,7 @@ object DirectProtocol {
     }
 
     /**
-     * Host-side AUTH decision mirroring docs/20 §3 (validation order is significant):
+     * Host-side AUTH decision (validation order is significant):
      *  1. no AUTH frame within 10 s -> AUTH_TIMEOUT
      *  2. first frame is not AUTH -> PROTOCOL_ERROR
      *  3. malformed AUTH protobuf / bad proto_min..proto_max range -> BAD_REQUEST

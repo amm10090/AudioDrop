@@ -1,7 +1,7 @@
 /*
    AudioDrop Relay client (ARP/1) — TLS/TCP transport for the optional cloud relay.
 
-   Wire contract: protos/relay.proto and docs/18-server-relay-plan.md §4.
+   Wire contract: protos/relay.proto.
    Every frame is u32le len | u8 type | body[len-1] with 1 <= len <= 16384
    (MEDIA frames <= 1500). Control bodies are protobuf; MEDIA bodies are
    u16le stream_id | 14-byte AudioDrop v2 header | Opus payload.
@@ -51,7 +51,7 @@ constexpr uint32_t kProtoMax = 1;
 constexpr uint32_t kDefaultHeartbeatMs = 5000;
 constexpr uint32_t kIdleTimeoutMs = 20000;
 
-// Publish metadata bounds (docs/19-relay-protocol.md §6.3); the server enforces the same values.
+// Publish metadata bounds; the server enforces the same values.
 constexpr uint32_t kMaxLabelBytes = 255;
 constexpr uint32_t kMaxSourceKindBytes = 64;
 

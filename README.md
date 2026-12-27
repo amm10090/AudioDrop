@@ -18,42 +18,22 @@ same UI and wire protocol. The Android app is Jetpack Compose. Virtual-mic
 injection on Android 12+ works through wireless ADB, Shizuku or root — plain
 playback needs none of them.
 
-Version 0.2.0 added the **PCM v2** wire protocol (14-byte frame header,
-per-frame sequence/timestamp, jitter buffer, packet-loss concealment,
-closed-loop clock-drift correction) as the default, plus an optional **Opus**
-codec (10 ms frames, VBR ~160 kbps stereo) selected on the PC. Legacy 0.1.1
-peers keep working through the v1 handshake fallback.
+## What's new in 0.3.0
 
-Version 0.3.0 (2026-12-23) adds two optional transport modes on top of the
-unchanged 42730 LAN protocol:
+- **AudioDrop Relay (optional cloud relay)** — desktop and Android join a
+  self-hosted room over one TLS/TCP port (default 443) through the Go
+  `audiodrop-server`; Opus streams are relayed unchanged and mixed on each
+  device. One invite code carries the host, port, token and server CA. Linux
+  server packages are on the Releases page.
+- **Direct LAN (no server)** — PC ↔ PC, phone ↔ phone or phone ↔ PC over plain
+  TCP (default port 42740) with a fresh 6-digit pairing code, for Wi-Fi, a
+  hotspot, USB tethering or an Ethernet cable. Both sides can publish Opus and
+  play the peer's stream; one guest at a time.
+- Desktop gains a **Direct** page and a **Cloud** page; Android gains
+  **直连 / Direct** and **云端 / Room**.
 
-- **AudioDrop Relay** (`CLOUD_RELAY`, off by default): desktop and Android join
-  a self-hosted room over one outbound TLS/TCP port (default 443) through the
-  Go `audiodrop-server`, relay Opus streams without transcoding and mix
-  subscribed streams on the device. A private CA generated at install time is
-  trusted only through the imported invite code. The same release includes
-  `audiodrop-agent` (Linux, optional) for server-side tone / WAV / command-pipe
-  audio sources and Ogg Opus recording, offline
-  `AudioDrop-server-linux-amd64.zip` / `-arm64.zip` server packages, and a new
-  Android foreground service for cloud sessions. The desktop builds now link
-  OpenSSL (via vcpkg) for pinned-CA TLS.
-- **Direct LAN** (`ADP/1`, always available, no master switch, no relay
-  server): two endpoints on the same network — phone ↔ phone, PC ↔ PC or phone
-  ↔ PC — link directly over plain TCP (default port `42740`). One side hosts
-  and shows its local IPv4 addresses, port and a fresh 6-digit pairing code;
-  the other joins with those three values. Both sides can publish Opus audio
-  (desktop: the Send-page capture with codec Opus, capture started on the
-  Status page; Android: microphone or device audio) and mix the peer's stream
-  locally; one guest is accepted at a time. Direct LAN is plaintext on the
-  local network (the pairing code only gates joining); the cloud relay keeps
-  its TLS / private-CA / token model. The desktop app gains a **Direct** page;
-  Android gains a **直连 / Direct** tab.
-
-The 0.3.0 Windows installer, macOS DMG, `relay` packages and both Android APKs
-are built from this tree. Build dates: Windows installer and Linux server
-packages 2026-12-23; macOS DMG 2026-12-24 (repacked 2026-12-26 with bundled
-`LICENSE.txt`, `NOTICE.txt` and `THIRD-PARTY-NOTICES.txt`; macOS 15.8.1 x86_64,
-same Direct and Cloud pages); Android APKs 2026-12-25.
+Both are additive: the 42730 LAN protocol, PCM v2 / Opus and the phone's
+existing modes are unchanged.
 
 ## Features
 
@@ -66,7 +46,7 @@ same Direct and Cloud pages); Android APKs 2026-12-25.
 | Optional Opus | PC-selected (PCM / Opus, applies after Stop → Start); 10 ms frames; the phone decodes to 16-bit PCM into the same jitter buffer |
 | Low latency | optional direct hardware buffer, adjustable jitter buffer, Wi-Fi high-performance lock |
 | Bidirectional `adb reverse` | TCP 42730 (control), 42731 (v2 downlink), 42732 (uplink) |
-| Optional cloud relay (0.3.0) | `CLOUD_RELAY` off by default: self-hosted `audiodrop-server` on one TLS/TCP port (default 443), Opus streams relayed unchanged per stream and mixed on the device; invite code carries host, port, token and CA; settings stay per app |
+| Optional cloud relay (0.3.0) | off by default: self-hosted `audiodrop-server` on one TLS/TCP port (default 443); Opus streams relayed unchanged per stream and mixed on the device; one invite code carries host, port, token and CA |
 | Optional direct LAN (0.3.0) | server-less one-to-one TCP link (default port 42740, fresh 6-digit pairing code, plaintext) for phone ↔ phone and PC ↔ PC over Wi-Fi, a hotspot, USB tethering or an Ethernet cable; both sides publish Opus and mix the received stream locally; one guest at a time |
 | Injection without root | pair wireless ADB once, or use Shizuku / root; per-app target list and live diagnostics |
 | Everyday controls | floating ball, Quick Settings tile, tray icon, 简体中文 / English |
@@ -77,7 +57,7 @@ same Direct and Cloud pages); Android APKs 2026-12-25.
 | | |
 |---|---|
 | Windows | 10 / 11, 64-bit. The installer is per-user (no admin). A machine without the VC++ 2015-2022 redistributable needs it installed. |
-| macOS | 12.0+ (Monterey or newer); system-sound capture needs 13+. Only macOS 15.8.1 x86_64 has been run-tested (12–14 and 26+ are untested; TCC-granted capture, real Metal and live Cloud/Direct peer sessions were not exercised there). OpenSSL 3.5.10 is linked statically for the optional cloud relay; Direct LAN uses plain TCP. The shipped `x64` DMG is for Intel Macs — on Apple Silicon run it through Rosetta 2 or build the native `arm64` package with `desktop/build-macos.sh` (Apple has said macOS 26 is the last Intel Mac release and Rosetta 2 runs through macOS 27). See the macOS notes below and [docs/macos.md](docs/macos.md). |
+| macOS | 12.0+ (Monterey or newer); system-sound capture needs 13+. The shipped `x64` DMG is for Intel Macs — on Apple Silicon run it through Rosetta 2 or build the native `arm64` app with `desktop/build-macos.sh`. See [docs/macos.md](docs/macos.md). |
 | Android | 7.0+ (API 24). 麦克风 injection: Android 12+. 本机外放 capture: Android 10+. |
 | Network | Same LAN, Wi-Fi or USB tethering (or `adb reverse`). Nothing is exposed to the internet — but see the trusted-network note under [Notes](#notes). |
 
@@ -86,10 +66,10 @@ same Direct and Cloud pages); Android APKs 2026-12-25.
 | File | For |
 |---|---|
 | `AudioDrop-windows-x64.exe` | Windows 10/11 installer — choose the folder, shortcuts, optional launch (version 0.3.0) |
-| `AudioDrop-macos-x64.dmg` | Intel Macs, macOS 12.0+ — version 0.3.0 (built 2026-12-24, repacked 2026-12-26 with `LICENSE.txt`, `NOTICE.txt` and `THIRD-PARTY-NOTICES.txt` in `AudioDrop.app/Contents/Resources/`; OpenSSL 3.5.10 static); drag `AudioDrop.app` to Applications; ad-hoc signed (not notarized); on Apple Silicon run via Rosetta 2 or build `arm64` with `desktop/build-macos.sh` |
+| `AudioDrop-macos-x64.dmg` | Intel Macs, macOS 12.0+ — version 0.3.0; drag `AudioDrop.app` to Applications; ad-hoc signed (not notarized); on Apple Silicon run via Rosetta 2 or build `arm64` with `desktop/build-macos.sh` |
 | `AudioDrop-android-arm64.apk` | most phones (arm64-v8a) — version 0.3.0 (3019) |
 | `AudioDrop-android-arm32.apk` | older 32-bit phones (armeabi-v7a) — version 0.3.0 (3019) |
-| `AudioDrop-server-linux-amd64.zip` | offline Linux x86_64 relay server package (server, install/uninstall scripts, systemd unit, operator README; the optional agent is built on Linux with libopus) — version 0.3.0 |
+| `AudioDrop-server-linux-amd64.zip` | offline Linux x86_64 relay server package (server, install/uninstall scripts, systemd unit, operator README) — version 0.3.0 |
 | `AudioDrop-server-linux-arm64.zip` | offline Linux arm64 relay server package — version 0.3.0 |
 
 All are attached to [Releases](https://github.com/sheenling/AudioDrop/releases).
@@ -162,21 +142,11 @@ in 设置 — otherwise set the PC to `48000 Hz`.
   (show) and 退出 (quit). Only one instance runs; launching the exe again
   restores the existing window, even from the tray.
 - **macOS** — `settings.ini` and `audiodrop.log` live in
-  `~/Library/Application Support/AudioDrop/` (a signed `.app` bundle is not
-  writable). Closing the window keeps the app running in the Dock so streaming
-  continues; click the Dock icon (or launch AudioDrop again — only one instance
-  runs; a second launch hands off without touching the running instance's log and
-  brings the existing window back and to the front) to
-  reopen it, or turn off 设置 → 关闭窗口后继续在后台运行 if closing should quit.
-  The window opens at 720×480 pt (min 680×430 pt, 0.84× type scale; resizable,
-  pages scroll when short) and remembers its last size and position between
-  launches; `settings.ini` is written atomically. The menu bar
-  has the standard App and Window menus (⌘W close, ⌘M minimize, ⌘Q quit) whose
-  titles follow the in-app 简体中文 / English language setting; quitting stops the
-  server and saves settings. If the app cannot create its window, it shows an
-  error alert instead of exiting silently.
+  `~/Library/Application Support/AudioDrop/`. Closing the window keeps
+  AudioDrop running in the Dock; click the Dock icon to reopen it, or turn off
+  设置 → 关闭窗口后继续在后台运行 if closing should quit.
   Allow **麦克风** for the microphone source and **屏幕与系统音频录制** for the
-  system-sound source (macOS 13+), plus incoming connections / local network when
+  system-sound source (macOS 13+), plus local network / incoming connections when
   the system asks. The DMG is ad-hoc signed and not notarized: a copy downloaded from the
   internet is quarantined, and on macOS 15+ right-click → Open no longer bypasses
   Gatekeeper — use System Settings → Privacy & Security → **Open Anyway**, or
@@ -204,8 +174,8 @@ in 设置 — otherwise set the PC to `48000 Hz`.
   internet. (The optional cloud relay is separate: it requires TLS, a CA from
   the invite and a signed token, and must be exposed as its own port.)
 - **Several phones at once.** One PC serves any number of phones; every phone
-  negotiates its own protocol version and codec, so 0.1.1 phones keep working
-  next to 0.2.0 ones. Phones sending back to the PC appear under 正在接收的手机
+  negotiates its own protocol version and codec, so older peers keep working
+  next to 0.3.0 phones. Phones sending back to the PC appear under 正在接收的手机
   on the 接收 page.
 - **Bluetooth is not a supported transport** — link over Wi-Fi, USB tethering or
   `adb reverse`. Bluetooth SCO microphones are not captured; built-in, wired and
@@ -263,13 +233,11 @@ assigns the stream id; PING/PONG heartbeat closes a dead link after 20 s.
 
 Desktop: Windows — Visual Studio 2022, vcpkg, CMake + Ninja; macOS — Xcode
 Command Line Tools and `desktop/build-macos.sh` (bootstraps vcpkg, builds the
-bundle, runs `pcm_v2_test`, `relay_frame_test`, `relay_loopback_test` and
-`direct_loopback_test`, signs ad-hoc and writes
-`dist/AudioDrop-macos-<x64|arm64>.dmg`). Android: SDK 35, JDK 17, plus the
-Android NDK only if you want to rebuild the Opus JNI library. The exact
-commands, the Windows NSIS installer step and the repository layout are in
-[docs/build.md](docs/build.md). The repository ships source only (the prebuilt
-Opus `.so` is not committed) — dependencies come from vcpkg and Gradle.
+app and tests, signs ad-hoc and writes `dist/AudioDrop-macos-<x64|arm64>.dmg`).
+Android: SDK 35, JDK 17, plus the Android NDK only if you want to rebuild the
+Opus JNI library. The exact commands, the Windows NSIS installer step and the
+repository layout are in [docs/build.md](docs/build.md). Dependencies come
+from vcpkg and Gradle.
 
 ## Documentation
 
@@ -277,15 +245,7 @@ Opus `.so` is not committed) — dependencies come from vcpkg and Gradle.
 - [docs/design.md](docs/design.md) — transport, protocol, injection and ports
 - [docs/build.md](docs/build.md) — build from source, repository layout
 - [relay/README.md](relay/README.md) — optional cloud relay: Go server and agent layout, build/tests, offline Linux packages, server CLI
-- [docs/macos.md](docs/macos.md) — macOS port details: ScreenCaptureKit/AUHAL backends, icon, localized menus, Metal/OpenGL views, termination, `flock` single-instance handoff, permissions, build steps, audit fixes and the macOS version compatibility notes (Chinese)
-
-## Repository contents
-
-This repository contains source code, build files and documentation only.
-Local helper scripts (PowerShell/Python dev tools, `tools/`), build outputs,
-dependency caches, logs, signing keys and release artifacts are intentionally
-untracked (see `.gitignore`) — do not commit or upload them here; release
-artifacts are attached to [Releases](https://github.com/sheenling/AudioDrop/releases).
+- [docs/macos.md](docs/macos.md) — macOS notes: ScreenCaptureKit/AUHAL capture backends, permissions, build steps (Chinese)
 
 ## Licence
 

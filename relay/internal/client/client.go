@@ -309,7 +309,7 @@ func (c *Conn) readLoop() {
 				c.callHandler(func() { c.handlers.OnEvent(&ev) })
 			}
 		case wire.TypeMedia:
-			// docs/19 §8 client receive validation: MEDIA must satisfy the 1500-byte limit and
+			// client receive validation: MEDIA must satisfy the 1500-byte limit and
 			// the v2 header / Opus payload rules; a violation is a protocol error (close).
 			if _, err := wire.ValidateRelayMediaBody(fr.Body); err != nil {
 				c.setErr(fmt.Errorf("client: invalid MEDIA frame: %w", err))

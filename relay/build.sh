@@ -24,12 +24,9 @@ cd "$(dirname "${BASH_SOURCE[0]}")"
 
 GO="${GO:-go}"
 if ! command -v "$GO" >/dev/null 2>&1; then
-  # Convenience fallback for the offline Windows toolchain used on the
-  # AudioDrop build machine (only active when go is not on PATH).
-  if [ -x /z/.toolchain/go/bin/go.exe ]; then
-    export GOROOT="/z/.toolchain/go"
-    export PATH="$GOROOT/bin:$PATH"
-  elif [ -x /c/Go/bin/go.exe ]; then
+  # Convenience fallback for the default Go install location on Windows
+  # (only active when go is not on PATH).
+  if [ -x /c/Go/bin/go.exe ]; then
     export GOROOT="/c/Go"
     export PATH="$GOROOT/bin:$PATH"
   fi

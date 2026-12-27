@@ -7,7 +7,7 @@ import (
 )
 
 // AudioDrop v2 media header constants (shared with the LAN protocol, see
-// docs/03-protocol.md §7). On the relay the Opus flag bit MUST be set.
+// docs/design.md). On the relay the Opus flag bit MUST be set.
 const (
 	V2HeaderLen = 14
 	V2Magic     = 0x4441 // 'A','D' little-endian

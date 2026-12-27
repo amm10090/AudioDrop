@@ -1,7 +1,7 @@
 /*
    AudioDrop Direct LAN peer (ADP/1) — plain-TCP, server-less one-to-one audio link.
 
-   Wire contract: docs/20-direct-lan.md, protos/relay.proto and docs/19-relay-protocol.md §3-§5.
+   Wire contract: protos/relay.proto and docs/design.md.
    Reuses the ARP/1 framing helpers from relay_client.hpp: every frame is
    u32le len | u8 type | body[len-1] with 1 <= len <= 16384 (MEDIA <= 1500); control bodies are
    protobuf messages from protos/relay.proto; MEDIA bodies are

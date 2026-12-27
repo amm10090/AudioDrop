@@ -54,7 +54,7 @@ import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * Foreground service owning one Direct LAN (ADP/1, docs/20-direct-lan.md) session: either a
+ * Foreground service owning one Direct LAN (ADP/1) session: either a
  * host (listening for a single guest, accepting new guests after one leaves) or a guest (one
  * connection attempt). Independent of [RelayService] (cloud relay) — nothing here touches the
  * cloud paths.

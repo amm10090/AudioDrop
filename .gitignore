@@ -26,7 +26,7 @@ Desktop.ini
 .DS_Store
 ._*
 
-# --- local dev helpers: keep them out of the repo (source and docs only) ---
+# --- local dev helpers ---
 *.ps1
 /tools/
 

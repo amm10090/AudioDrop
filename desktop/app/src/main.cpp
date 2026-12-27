@@ -1213,7 +1213,7 @@ static void direct_start_host()
     direct_ensure();
     const int port = std::clamp(g_set.direct_port, 1, 65535);
     g_set.direct_port = port;
-    // A fresh code every time hosting starts (docs/20-direct-lan.md §3 step 1).
+    // A fresh code every time hosting starts.
     const std::string code = direct::direct_peer::generate_pairing_code();
     g_direct_ui.want_active = true;
     g_direct_ui.host_mode = true;

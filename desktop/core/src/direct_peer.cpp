@@ -1,6 +1,6 @@
 /*
    AudioDrop Direct LAN peer (ADP/1) — plain-TCP host/guest implementation.
-   See direct_peer.hpp for the contract and docs/20-direct-lan.md for the frozen protocol.
+   See direct_peer.hpp for the contract and docs/design.md for the protocol overview.
 */
 
 #include "direct_peer.hpp"
@@ -650,7 +650,7 @@ struct direct_peer::impl {
         start_read(c);
     }
 
-    // Host validation order (docs/20-direct-lan.md §3): every pending TCP connection gets its
+    // Host validation order: every pending TCP connection gets its
     // own 10 s AUTH window and walks the checks in order; a second valid AUTH while a guest is
     // connected is refused with LIMIT_EXCEEDED and leaves the active session untouched.
     void handle_host_first_frame(const conn_ptr& c, uint8_t type, const uint8_t* body, size_t len)

@@ -22,7 +22,7 @@ import java.net.SocketTimeoutException
 import java.util.concurrent.atomic.AtomicReference
 
 /**
- * Real-socket loopback tests for [DirectClient] over 127.0.0.1 (ADP/1, docs/20-direct-lan.md).
+ * Real-socket loopback tests for [DirectClient] over 127.0.0.1 (ADP/1).
  *
  * DirectClient only uses `android.util.Log` from the framework, which returns defaults in local
  * JVM unit tests (`testOptions.unitTests.isReturnDefaultValues = true`); the wire framing and

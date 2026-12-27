@@ -103,22 +103,18 @@ cannot carry — use Wi-Fi or USB tethering for v1 playback.
 
 ## macOS agent
 
-The macOS agent (`AudioDrop.app` from `AudioDrop-macos-x64.dmg` 0.3.0, built
-2026-12-24 and repacked 2026-12-26 with bundled licence/notice files on macOS
-15.8.1 x86_64, or built with `desktop/build-macos.sh`; `Contents/Resources/`
-ships `LICENSE.txt`, `NOTICE.txt` and a macOS `THIRD-PARTY-NOTICES.txt`)
-reuses the same UI pages, Send format options, protocol and ports as the
-Windows agent below. On 0.3.0 the sidebar also has the always-visible
-**直连 / Direct** page and, after 设置 → 云端中继（AudioDrop Relay）is turned on,
-the **云端 / Cloud** page (invite import, connect, streams, listen mode and
-publish); their settings are stored as `cloud_*` / `direct_*` keys in the same
-`settings.ini`, and the cloud relay's OpenSSL 3.5.10 is linked into the app
-statically (no third-party dylibs). With the cloud switch off (the default) no
-cloud socket is opened and the LAN behaviour is unchanged. Use the cloud and
-Direct LAN steps further down in this document; on this Mac build those live
-flows were checked against the loopback TLS/TCP tests and the settings keys
-were checked across restarts, not against a real relay server or a second
-device.
+The macOS agent (`AudioDrop.app` from `AudioDrop-macos-x64.dmg`, or built with
+`desktop/build-macos.sh`; `Contents/Resources/` ships `LICENSE.txt`,
+`NOTICE.txt` and a macOS `THIRD-PARTY-NOTICES.txt`) reuses the same UI pages,
+Send format options, protocol and ports as the Windows agent below. On 0.3.0
+the sidebar also has the always-visible **直连 / Direct** page and, after
+设置 → 云端中继（AudioDrop Relay）is turned on, the **云端 / Cloud** page
+(invite import, connect, streams, listen mode and publish); their settings
+are stored as `cloud_*` / `direct_*` keys in the same `settings.ini`, and the
+cloud relay's OpenSSL is linked into the app statically (no third-party
+dylibs). With the cloud switch off (the default) no cloud socket is opened
+and the LAN behaviour is unchanged. Use the cloud and Direct LAN steps further
+down in this document.
 
 - **State** — `settings.ini` and `audiodrop.log` live in
   `~/Library/Application Support/AudioDrop/` (a signed `.app` bundle is not
@@ -137,14 +133,13 @@ device.
 - **Closing the window** — with 关闭窗口后继续在后台运行 on (the default),
   closing the window keeps the app in the Dock and streaming continues; click
   the Dock icon, or launch AudioDrop again (only one instance runs — a second
-  launch brings the existing window back and to the front without touching its
-  log), to reopen it, and use Cmd+Q to quit. Turn it off to quit when the window
-  closes. The menu bar has the standard App and Window menus (⌘W close,
-  ⌘M minimize, ⌘Q quit — which stops the server and saves settings); their titles
-  follow the in-app 简体中文 / English setting. The window opens at 720×480 pt
-  (min 680×430 pt), uses a 0.84× type scale (13.02 pt body, 19.32 pt headings)
-  and remembers its frame. If the window cannot be created, an error alert is
-  shown. There is no menu-bar icon; the Dock is the macOS equivalent of the tray.
+  launch brings the existing window back to the front), to reopen it, and use
+  Cmd+Q to quit. Turn it off to quit when the window closes. The menu bar has
+  the standard App and Window menus (⌘W close, ⌘M minimize, ⌘Q quit — which
+  stops the server and saves settings); their titles follow the in-app
+  简体中文 / English setting. The window remembers its size and position, and
+  an error alert is shown if it cannot be created. There is no menu-bar icon;
+  the Dock is the macOS equivalent of the tray.
 - **Permissions** — the first capture raises the system prompt for **麦克风**
   (microphone source) or **屏幕与系统音频录制** (system-sound source, macOS
   13+); the firewall also asks whether AudioDrop may accept incoming
@@ -155,17 +150,13 @@ device.
   downloaded copy is quarantined, and on macOS 15+ right-click → Open no longer
   bypasses Gatekeeper — use System Settings → Privacy & Security → **Open
   Anyway**, or run `xattr -dr com.apple.quarantine /Applications/AudioDrop.app`.
-- **macOS versions** — the app targets macOS 12.0+; system-sound capture needs
-  macOS 13+, while microphone capture, uplink playback and the UI are designed
-  to work on 12+. Only macOS 15.8.1 has been run-tested; macOS 12–14 and 26+
-  are untested. On a Mac without Metal (some virtual machines) the UI falls back
+- **macOS versions** — macOS 12.0 or later; system-sound capture needs
+  macOS 13+. On a Mac without Metal (some virtual machines) the UI falls back
   to OpenGL 3.2 Core automatically; OpenGL is deprecated, so on macOS 26+ use a
   Mac with Metal.
 - **Apple Silicon** — the published DMG is Intel x64; run it through Rosetta 2
   or build the native `arm64` package on an arm64 Mac with
-  `desktop/build-macos.sh`. Apple has said macOS 26 is the last Intel Mac
-  release and Rosetta 2 runs through macOS 27, so prefer the native `arm64`
-  build for long-term use.
+  `desktop/build-macos.sh`.
 
 ## Android app
 

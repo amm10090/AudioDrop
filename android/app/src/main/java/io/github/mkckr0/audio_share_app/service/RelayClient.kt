@@ -646,7 +646,7 @@ class RelayClient(
                     s.serverErrorMessage = err.message
                 }
                 RelayFrame.TYPE_MEDIA -> {
-                    // docs/19 §8 (client receive validation): inbound MEDIA must respect the
+                    // client receive validation: inbound MEDIA must respect the
                     // 1500-byte MEDIA limit and the §5 header/Opus payload rules; a violation is
                     // a protocol error that closes the connection (same as DirectClient).
                     if (frame.body.size + 1 > RelayFrame.MAX_MEDIA_LEN) {

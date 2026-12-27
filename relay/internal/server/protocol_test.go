@@ -146,7 +146,7 @@ func TestAuthFailures(t *testing.T) {
 
 	t.Run("unsupported_protocol_range_zero", func(t *testing.T) {
 		// Raw AUTH: the Go client turns (0,0) into the 1..1 default, so the zero range can
-		// only be exercised on the wire (docs/19 §6.1: zero range -> UNSUPPORTED).
+		// only be exercised on the wire (zero range -> UNSUPPORTED).
 		tok := e.signToken(token.Claims{Room: "home", ID: "rawzero", Sub: true, Iat: time.Now().Unix(), Exp: time.Now().Add(time.Hour).Unix()})
 		tc := e.rawTLS(t)
 		body, _ := proto.Marshal(&pb.AuthRequest{Token: tok, Device: "raw", ProtoMin: 0, ProtoMax: 0})
